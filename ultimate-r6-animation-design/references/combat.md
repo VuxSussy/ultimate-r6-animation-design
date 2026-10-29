@@ -58,7 +58,7 @@ Meta fields:
 - `dash = { direction, distance, time }`, `go` (the burst frame)
 - `arc` (a sweeping strike), `direction` (the strike direction, for the audit)
 - `hop`, `airborne`, `reaction`, `blocking`, `finisher`
-- audit knobs: `minReach` (2.4), `minTwist` (25), `noCommit`, `legGap` (0.75), `legsMayCross`
+- audit knobs: `minReach` (2.4), `minTwist` (25), `noCommit`, `legGap` (0.75), `legsMayCross` (lifts the X check only), `armInHead` (0.2)
 
 ## 3. The M1 string: buffer, cancels, reset
 

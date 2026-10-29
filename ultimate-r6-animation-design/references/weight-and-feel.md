@@ -174,7 +174,8 @@ and Out swapped, so use `CubicV2` when writing sparse keys.
 - **Treat the knee as if it sat at the hip** (DevForum). Small hops at the end of moves stand in
   for toes rising.
 - **A sideways arm ignores raise.** At spread ≈ 90 the raise axis lies along the arm. Lift it with
-  spread past 90 (the kit's hook uses 100).
+  spread past 90 (the kit's hook uses 100), but not past ~110: higher, the arm pivots on its inner
+  top edge into the head. Overhead is `raise` 160-170, `spread` 15-25.
 - **Silhouette first.** Check every key pose from the play camera. The arms leave the body at
   60–90° from the sides (hydraz reference).
 - **The Torso `pos` offset** (sink, lunge) must stay small, about a stud at most. The hitbox is the

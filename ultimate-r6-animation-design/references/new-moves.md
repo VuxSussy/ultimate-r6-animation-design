@@ -187,7 +187,7 @@ These are checklists for reading references, not numbers to copy.
 | Beam / channel | wide plant; hands locked forward; a looping strain with small shakes; start and end as separate clips | loop must be seamless; shake the torso, not only the arms |
 | Summon / raise | hands low, body crouched; sweep up through the body; look up at the end | legs ride into the torso low, then extend out of it |
 | Ground slam / AoE | rise or jump; hands or staff overhead; slam; deep drop | `overhead` audit: keys the arm up in front, not behind |
-| Buff / heal / aura | arms gather in, then open out; chest up, head back; a breathing loop | spread arms past 90 to lift them sideways |
+| Buff / heal / aura | arms gather in, then open out; chest up, head back; a breathing loop | spread arms 90-110 to lift them sideways; higher than that by `raise` (160-170) or they sink into the head |
 | Shield / barrier | arms cross, then push out; hold | forearms stacked in front of the face read best from the play camera |
 | Teleport / blink | compact crouch to vanish; wide pose to arrive | two clips; VFX covers the cut |
 | Staff / wand | the weapon leads the motion | `meta.tip` on the holding arm; a wand flick is a whole-arm flick with a slide (no wrist) |

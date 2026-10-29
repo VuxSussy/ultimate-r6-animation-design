@@ -154,6 +154,53 @@ return function(Env, check)
 		check("root-space legs never cross", good.metrics.legGap >= 0.75, string.format("%.2f", good.metrics.legGap))
 	end
 
+	-- a cross-legged float the user caught: meta.legsMayCross switched the pass-through check off
+	-- along with the X, so one leg sunk inside the other audited clean. The flag lifts the X only.
+	do
+		local function sit(lowerUp)
+			local c = R6Clip.new("Lotus", { loop = true })
+			local pose = {
+				Torso = { lean = 4 },
+				RightLeg = { raise = 84, spread = -22, space = "root", ground = false, pos = { up = 0.9, forward = 0.2 } },
+				LeftLeg = { raise = 76, spread = -22, space = "root", ground = false, pos = { up = lowerUp, forward = 0.35 } },
+			}
+			c:key(0, pose)
+			c:key(10, pose)
+			return R6Clip.audit(c:bake(), { airborne = true, legsMayCross = true })
+		end
+		local inside, over = sit(0.85), sit(-0.1)
+		local passNote = false
+		for _, n in inside.notes do
+			passNote = passNote or string.find(n, "pass through each other") ~= nil
+		end
+		check("legsMayCross allows the X, never one leg inside the other", passNote, string.format("%.2f", inside.metrics.legGap))
+		check("legs crossed over each other a leg's width apart pass", over.ok and over.metrics.legGap >= 1, table.concat(over.notes, "; "))
+	end
+
+	-- arms overhead the user caught: a V spread to 150 hugged the skull, and meta.overhead (set in
+	-- advance) could not hide it. A V by raise clears the head; a guard's fist at the chin is fine.
+	do
+		local function v(arm, meta)
+			local c = R6Clip.new("V", { loop = true })
+			local pose = { Torso = { lean = -12 }, RightArm = table.clone(arm), LeftArm = table.clone(arm) }
+			c:key(0, pose)
+			c:key(10, pose)
+			return R6Clip.audit(c:bake(), meta)
+		end
+		local spread = v({ spread = 130, raise = 10 }, { airborne = true, overhead = true })
+		local armNote = false
+		for _, n in spread.notes do
+			armNote = armNote or string.find(n, "^arms:") ~= nil
+		end
+		check("a V spread past 110 sinks into the head, whatever the flags", armNote, string.format("%.2f", spread.metrics.armInHead))
+		local raised = v({ raise = 165, spread = 22 }, { airborne = true })
+		check("a V by raise clears the head", raised.ok and raised.metrics.armInHead == 0, table.concat(raised.notes, "; "))
+		local guard = R6Clip.new("Guard", { loop = true })
+		guard:key(0, CombatMoves.Guard)
+		guard:key(10, CombatMoves.Guard)
+		check("a guard's fist at the chin is not an arm in the head", R6Clip.audit(guard:bake(), {}).metrics.armInHead == 0)
+	end
+
 	-- locomotion: every clip audits clean, and the walk's second half mirrors its first
 	do
 		local Locomotion = Env.load("Locomotion")

@@ -44,7 +44,11 @@ and limbs **slid a short way out of their sockets** (see `reference-first.md`).
     shoulder height on the centre line
   - hook arc: `spread = 100` and `swing` 50 → 85 (the fist crosses the centre line around 50 when
     the torso is turned −50)
-  - a sideways arm (spread ≈ 90) ignores `raise`; lift it with spread past 90
+  - a sideways arm (spread ≈ 90) ignores `raise`; lift it with spread past 90, up to ~110
+  - **overhead (a V, a cheer): `raise` 160-170, `spread` 15-25** (fists 1.9-2.1 out, beside the
+    head). Spread 120-150 sinks the arm 0.5-0.7 into the skull: the shoulder pivot sits on the
+    arm's inner top edge, so a spread past ~110 swings the block in over the head. The audit's
+    `arms` check flags it.
 
 ## 2. Part entries
 
@@ -127,7 +131,10 @@ kit's Cross. Three tools stop it:
      through each other)
    - seen from the side or the front, the hips must not be in one order and the feet in the other
      by more than 0.3 stud: that is the X
-   - set `meta.legsMayCross = true` only for a deliberate cross-step
+   - set `meta.legsMayCross = true` only for a deliberate cross (a cross-step, a cross-legged
+     sit). It lifts the X check only: crossed legs still pass over each other, one a leg's width
+     above the other (a lotus: the top leg slid up 0.9 into the hip, the lower one 0.1 down,
+     centre lines 1.09 apart). Legs inside each other always fail.
 
 ### Lowering the body the house way
 

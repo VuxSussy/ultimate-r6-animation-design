@@ -187,7 +187,9 @@ frame). `transform = CFrame` takes a raw pose. Details and numbers: `posing.md`.
    (mostly riding up into the torso), head 0.15 (rotate it, do not slide it). Slide along the
    motion.
 5. **Honest legs.** Soles on the floor while grounded, legs never crossed or passing through each
-   other (the X a 60-degree twist makes when the hips turn with the chest).
+   other (the X a 60-degree twist makes when the hips turn with the chest). Legs crossed on
+   purpose (`meta.legsMayCross`: a cross-step, a cross-legged sit) pass over each other a leg's
+   width apart; the flag lifts the X check only, never the pass-through one.
 6. **Limbs travel the path the keys describe.** Between keys the named angles are interpolated, so
    an arm flung back comes home down and forward, never up and over the head. Raw transforms and
    runtime fades still blend the short way: keep those under 180 degrees apart.
@@ -205,6 +207,12 @@ frame). `transform = CFrame` takes a raw pose. Details and numbers: `posing.md`.
 9. **Uneven, weighted timing.** Slow wind-up, fast strike, slow heavy recovery (`weight`), the body
    settling into each pose (`tension`), never one even glide. A weapon swings a wide arc at full
    stretch; it is never a punch with a blade on it.
+10. **Arms beside the head, never in it.** The shoulder pivots on the arm's inner top edge, so an
+   arm spread past ~110 swings into the skull. Lift arms overhead (a V, a cheer, a summon) with
+   `raise` 160-170 and `spread` 15-25. A fist brought to the face (a guard) is the R6 convention.
+11. **Earn every meta flag.** `overhead`, `legsMayCross`, `noCommit`, `stride`, `hop`, `airborne`
+   switch checks off. Run the audit without the flag first and set it only for the note it gives,
+   when the note describes what the move really means; never set one in advance.
 
 ## R15 → R6
 
@@ -290,6 +298,8 @@ code and a check that fails if it comes back. Do not remove the checks to make a
 | Katana cuts keyed like punches: the arm pushed out along a line, the overhead cut never raising the sword over the head | wide arcs at full stretch, wind-up all the way back, follow-through to the far side | audit `swing` (`meta.minArc`, `meta.minStretch`, `meta.cut = "overhead"`); tests "a punch-shaped cut fails the swing check" |
 | Every in-between eased `sineInOut` made the body stop at every key: stop-start motion, no curve through passing keys ("chưa mượt, không có curve") | `curve = "auto"`: monotone cubic (PCHIP) through the keys; `recover` curved too | tests "auto curve keeps its speed through a passing key", "... never overshoots", "every kit move audits clean with curve = auto"; hitches counted over 58 clips (225 → 172) |
 | `snap` out of the hang made the blade peak at 309 studs/s right after the wind-up (reference: 192, 3 frames before contact) | `quadIn` into the cut | study's sweep line against the reference |
+| A cross-legged meditation float sank one leg inside the other (centre lines 0.10 apart) and audited clean: `meta.legsMayCross` switched the pass-through check off along with the X | `legsMayCross` lifts the X check only; crossed legs pass over each other, the lower one a leg's width down (1.09 apart) | audit `legs` (pass-through always on); test "legsMayCross allows the X, never one leg inside the other" |
+| A rising "arms to the sky" V spread the arms to 150 and they hugged the skull (0.72 deep), behind the head line by 0.27, just under the overhead check's 0.3; `meta.overhead` had been set in advance anyway. The skill's own tip "lift it with spread past 90" led there | a V by `raise` 160-170 with `spread` 15-25; the tip now stops at ~110; meta flags only after the audit asks | audit `arms` (an arm sunk into the side or back of the head, 0.2+ deep, no flag excuses it); tests "a V spread past 110 sinks into the head", "a V by raise clears it" |
 
 Two that the audit cannot see, so watch for them:
 - **Fades between clips at runtime** (an AnimationTrack fading out while another fades in) blend
@@ -310,7 +320,8 @@ Two that the audit cannot see, so watch for them:
 - A Pose with Weight 0 is a placeholder. Never key HumanoidRootPart; travel is physics.
 - Torso twist drags the legs (they are its children) and can cross them: legs on the pelvis
   (`space = "root"`). The audit's `legs:` notes catch an X from the side or the front.
-- A sideways arm (spread ≈ 90) ignores `raise`; lift it with spread past 90.
+- A sideways arm (spread ≈ 90) ignores `raise`; lift it with spread past 90, up to ~110. Higher
+  than that the arm pivots on its inner top edge into the head: go overhead with `raise` 160-170.
 - Toolbox rigs: `GetObjects` works where `insert_asset` says "not authorized"; packs labelled "No
   scripts" can still carry some. Destroy them before parenting.
 - `study` reports `gap` (joint translation, what you copy) and `visible` (what the eye reads);

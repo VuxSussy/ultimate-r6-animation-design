@@ -900,7 +900,10 @@ R6Clip.HOUSE = {
 --   gap       no part leaves its socket further than its budget (R6Rig.GAP, clip opts.budget)
 --   legs      the two legs never cross or pass through each other (centre lines 0.75+ apart), and
 --             never form an X seen from the side or the front (meta.stride: walks and runs pass
---             their legs on purpose, only the front view is checked)
+--             their legs on purpose, only the front view is checked; meta.legsMayCross lifts the X
+--             check only, never the pass-through one)
+--   arms      no arm sinks into the side or back of the head (0.2+ deep; a fist at the face is
+--             fine; meta.armInHead sets the depth, no flag lifts it)
 --   overhead  no fist swings above the shoulders AND behind the back unless meta.overhead says the
 --             move means it: that is the "long way round" a rotation blend takes between poses
 --             more than 180 degrees apart (an arm flung back coming home over the head)
@@ -1187,13 +1190,64 @@ function R6Clip.audit(baked, meta)
 			end
 		end
 		metrics.legGap = nearest
-		if not meta.legsMayCross then
-			if nearest < (meta.legGap or 0.75) then
-				table.insert(notes, string.format("legs: the legs pass through each other at frame %d (centre lines %.2f studs apart; use space = \"root\" legs or spread them)", at, nearest))
+		-- meta.legsMayCross allows the X (a deliberate cross-step, a cross-legged sit); it never
+		-- allows one leg inside the other: crossed legs pass over each other, a leg's width apart
+		if nearest < (meta.legGap or 0.75) then
+			table.insert(notes, string.format("legs: the legs pass through each other at frame %d (centre lines %.2f studs apart; use space = \"root\" legs or spread them; legs that cross on purpose pass over each other, one a leg's width above the other)", at, nearest))
+		end
+		if scissorAt and not meta.legsMayCross then
+			table.insert(notes, string.format("legs: the legs cross into an X seen from the %s at frame %d (by %.2f studs): the hips are in one order and the feet in the other; keep the legs on a pelvis (space = \"root\", hips 0.2-0.5) or step the feet the other way", scissorView, scissorAt, scissor))
+		end
+	end
+
+	-- arms: an arm block (1 x 2 x 1) never sinks into the side or back of the head (the R6 head reads
+	-- as a 1.2 cube). A fist brought to the face (a guard, a jab's rear hand at the chin: the kit's
+	-- references overlap the jaw 0.3-0.75) is the R6 convention, so only frames with the fist beside,
+	-- over or behind the head count: arms hugging the skull in a V, an arm swept through the head.
+	-- No meta flag (overhead included) excuses it. Measured as the depth the two boxes overlap along
+	-- their best separating axis; up to 0.2 (a fifth of the arm) is the cube's corners against a head
+	-- that is really rounded, a graze, not a limb in the skull.
+	do
+		local function overlap(a, sizeA, b, sizeB)
+			local axes = { a.RightVector, a.UpVector, a.LookVector, b.RightVector, b.UpVector, b.LookVector }
+			for _, u in { a.RightVector, a.UpVector, a.LookVector } do
+				for _, v in { b.RightVector, b.UpVector, b.LookVector } do
+					local c = u:Cross(v)
+					if c.Magnitude > 1e-4 then
+						table.insert(axes, c.Unit)
+					end
+				end
 			end
-			if scissorAt then
-				table.insert(notes, string.format("legs: the legs cross into an X seen from the %s at frame %d (by %.2f studs): the hips are in one order and the feet in the other; keep the legs on a pelvis (space = \"root\", hips 0.2-0.5) or step the feet the other way", scissorView, scissorAt, scissor))
+			local function radius(cf, size, axis)
+				return size.X / 2 * math.abs(cf.RightVector:Dot(axis)) + size.Y / 2 * math.abs(cf.UpVector:Dot(axis)) + size.Z / 2 * math.abs(cf.LookVector:Dot(axis))
 			end
+			local depth = math.huge
+			local between = b.Position - a.Position
+			for _, axis in axes do
+				local d = radius(a, sizeA, axis) + radius(b, sizeB, axis) - math.abs(between:Dot(axis))
+				if d <= 0 then
+					return 0
+				end
+				depth = math.min(depth, d)
+			end
+			return depth
+		end
+		local ARM, HEAD = Vector3.new(1, 2, 1), Vector3.new(1.2, 1.2, 1.2)
+		local worst, at, arm = 0, nil, nil
+		for _, w in world do
+			for _, part in { "Left Arm", "Right Arm" } do
+				-- in front of the face = in front of the chest (the torso's frame: a head tipped back to
+				-- look up must not turn a fist over the skull into one "in front of the face")
+				local fist = w.parts.Torso:PointToObjectSpace(R6Rig.tip(part, w.parts[part]))
+				local d = fist.Z > -0.6 and overlap(w.parts[part], ARM, w.parts.Head, HEAD) or 0
+				if d > worst then
+					worst, at, arm = d, w.frame, part
+				end
+			end
+		end
+		metrics.armInHead = worst
+		if worst > (meta.armInHead or 0.2) then
+			table.insert(notes, string.format("arms: %s passes through the head at frame %d (%.2f studs deep): the shoulder pivots on the arm's inner top edge, so an arm spread past ~110 swings into the skull; lift it overhead with raise (160-170, spread 15-25) or keep the fist in front of the face", arm, at, worst))
 		end
 	end
 
