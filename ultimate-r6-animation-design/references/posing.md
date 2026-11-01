@@ -109,6 +109,11 @@ The slide is the R6 animator's substitute for an elbow, a knee, a shoulder blade
 
 ## 4. Legs: pelvis space, grounding, never crossed; lowering the body the house way
 
+For a reference-matched airborne dash, read `combat.md` §4 first. Grounding is a support-phase
+choice, not an invariant: leave it off while both feet fly. Torso-relative shins are appropriate
+when the reference rolls the pelvis with the chest; root space is useful when it does not.
+Never manufacture leg burial or a planted foot to make an airborne silhouette pass a stance check.
+
 R6 legs hang from the Torso, and the Torso is chest and pelvis at once. Twist it 60 degrees for a
 cross and, by default, the hips swap front-to-back with it: the front leg ends up hanging from the
 back hip and the legs cross into an X. The user caught exactly that on the first draft of this

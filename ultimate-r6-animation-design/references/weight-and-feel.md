@@ -268,6 +268,13 @@ Run it on every clip, by eye in `preview.html` at 1× and 0.25×, and with `R6Cl
   a priority on the same joints at once.
 - [ ] Audit clean, and seen from the side and from the front.
 
+### Preview timing
+
+Check the encoded preview's actual duration before calling it 1×. GIF stores delays in 10 ms
+units: a fixed 17 ms delay may encode as 10 ms and play a 60 fps clip much too fast. Alternate
+10/20 ms delays to preserve elapsed time, or use a 60 fps video. Check gameplay with its runtime
+blend separately; a correct offline curve does not prove the transition feels right in Play.
+
 ## 10. Learning from other clips
 
 `lune run study <file>` (or `R6Study.measure` in Studio) prints the R6 numbers that matter for

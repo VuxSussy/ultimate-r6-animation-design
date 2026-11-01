@@ -86,11 +86,45 @@ Meta fields:
 
 ## 4. Dashes
 
-The clip sells the burst (crouch → hard lean → arms flung back → brake and settle). The user's
-rules: arms swing back during a dash, side dashes never hold a block guard, and the back dash ends
-in a grounded kneel (one leg forward, one behind, hands to the ground and back). The kneel's depth
-comes from the movement system's long landing (body down 1.18, legs riding 1.05-1.58 into the torso). Physics carries the
-body:
+For a revision or a separate dash-punch variant, also read
+[Revising and testing runtime motion](revising-and-runtime.md). It covers preserving the accepted
+flight, cutting the strike, input chords and returning to locomotion.
+
+The bundled clips use crouch → lean → arms trailing → brake, with a kneeling back-dash finish.
+These are defaults for those clips, not requirements for every reference. For a requested side
+dash, preserve its silhouette and support phases before adding the kit's timing or stance.
+
+- **Reference pose.** When the user poses a rig or supplies front/back screenshots, use that pose
+  as the target. Read each joint from `C0:Inverse() * Part0.CFrame:ToObjectSpace(Part1.CFrame) * C1`,
+  then `R6Study.entry`. Remove preview-only horizontal travel from Torso; preserve limb offsets.
+  Screenshots alone constrain visible angles, not hidden depth: inspect both views and state
+  what was inferred. A still pose does not establish the motion's timing.
+- **Flight.** An airborne lateral dash can have both shins trailing together beneath the tilted
+  torso, one slightly higher. Do not impose a planted support leg, opposite forward/back steps,
+  or a crouch's leg burial. Use torso-relative legs when the pelvis rolls with the body; use
+  root/pelvis space when the reference keeps hips independent. Check the full blocks, not just
+  foot tips, for penetration and separation through takeoff and landing.
+- **Arms.** Match each forearm independently in torso space. A bent-looking R6 arm is the
+  forearm, with its top at the implied elbow. One may fold inward while the other opens for
+  balance. Do not force both arms backward or push a fist deep through the torso because an
+  earlier reference did so. Compare front, back and three-quarter views.
+- **Smooth coast styles (for example a TSB footage request).** Do not interpret weight as adding
+  counter-lean, overshoot, spring or a stop at every key. If those are absent from the reference,
+  use a continuous lean/coast/unfold path with low curve tension and restrained overlap. Compare
+  per-frame angular speed and acceleration against the rejected version; preserve the reference's
+  airborne silhouette. A smoother root velocity and a smoother pose curve are separate checks.
+- **Verification.** Inspect the peak pose first, then takeoff, held flight and landing, at 1×
+  and slow speed with the runtime fade. Measure sole clearance and limb-top intrusion each
+  frame. Earn `hop` only after the baseline hover note describes the intended flight; retain
+  floor, limb intersection, head and slide-budget checks. Visible foot lift from animation is
+  distinct from lifting HumanoidRootPart: state which is implemented.
+- **Directional movement.** Keep a normalized diagonal input as the travel vector; choosing a
+  left/right/front/back clip must not quantize its travel to a cardinal axis. With shift lock,
+  keep facing camera-relative, steer the gait towards movement and reverse the cycle on back
+  diagonals. Do not consume the same Shift input for sprint and native mouse lock. Verify four
+  diagonals, equal speed, camera turns and a wall stop in Play mode.
+
+The bundled combat controller's physics defaults are:
 - **A `LinearVelocity`** in Plane mode on the root attachment (X/Z only, so gravity still acts),
   created once per character.
 - **Profile.** `v(t) = v0 · (1 − t/T)²`, fast out and braking to zero. It covers `v0·T/3`, so

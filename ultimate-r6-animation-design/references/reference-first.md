@@ -1,12 +1,15 @@
 # Reference first: find an R6 version, measure it, imitate it
 
-Every new animation starts by looking for the same move already made **for R6**. A real R6 clip
-already solved the problems a six-block body has (no elbows, no knees, a torso that is the spine),
-so its timing, angles and slides are worth more than any rule of thumb. When no R6 version exists
-you fall back to the movement grammar of the user's R6 movement system (section 5), which the
-user picked as the house style. Either way, **the body always follows the house** (section 5,
-"The house body"): a reference gives the move and its timing, the house decides how the torso
-drops and leans, which leg takes the depth, where the feet stand and where the face looks.
+For a new move, look for the same motion already made **for R6**. When the user supplies a
+specific clip, video or posed rig, inspect that source first; the search ladder fills missing
+information rather than replacing their target with a vaguely similar pack. For a revision,
+start with the accepted project clip. Grounded stances use the house grammar (section 5);
+explicit flight follows the reference's support phases and limb arrangement (`combat.md` §4).
+
+A game name or community pack label does not establish provenance. State whether the source is
+an original asset, an unverified community recreation, video, or inferred posing. Only claim an
+exact match for data actually compared. Screenshots constrain visible poses, not hidden depth or
+timing; video needs takeoff, flight, landing and recovery samples, not one attractive frame.
 
 ## Contents
 1. Where to look, in order
@@ -115,8 +118,10 @@ In Studio (no Lune), `R6Study` is a ModuleScript like the others:
 3. **Match the body first, then the limb.** Torso twist/lean/`pos` to the reference's values at
    contact; then the striking arm's angles until its tip lands near the reference's (the
    `tip ... to N fwd` number); then `pos` on the arm for the reference's gap, inside the budget.
-4. **Legs**: `space = "root"` and `ground = true` (posing.md). Step the front leg and extend the
+4. **Grounded legs**: `space = "root"` and `ground = true` (posing.md). Step the front leg and extend the
    rear one the way the reference does; the drop becomes the legs riding into the torso by itself.
+   For an explicitly airborne dash, follow the reference's flight and pelvis instead (`combat.md`
+   §4); grounding a flying foot changes the move rather than matching it.
 5. **Bake, audit, and run `study` on your own clip** next to the reference. The two reports should
    agree on the strike line (chamber, hit share, release, hold), the torso numbers within about
    20%, and the tip's end point within half a stud. Where they differ, say why (a budget, the

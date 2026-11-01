@@ -1,6 +1,6 @@
 ---
 name: ultimate-r6-animation-design
-description: 'Ultimate R6 Animation Design. Build, fix, convert and run Roblox R6 animations that hit with force instead of looking stiff, plastic or timid. Reference first: find the same move already made for R6 (the user''s files, Creator Store packs, video), measure it with the bundled study tool and imitate it; for a move the kit has never made (a mage cast, a staff spin, a summon, a bow, a dance) run a research ladder through Creator Store packs, Roblox emotes, free human motion capture converted to R6 with Blender, video and the user acting it out, before posing anything. Poses are keyed angles plus short slides of the limbs out of the torso (no IK, no FK/IK solver), legs hang from a pelvis so they never cross, and an audit checks pops, hit timing, commitment, slide budgets, crossed legs and floor contact. Also R15 to R6 conversion and a combat kit (dash, jab, cross, hook, uppercut, kick, block, hit reactions, combos, hit-stop) with a 3D preview. Use it whenever someone animates an R6 rig (Torso, Left Arm, Right Leg...): a punch, kick, dash, combo, idle, walk, run, emote, spell, cast, magic, mage, summon, staff, bow, dance; an animation that looks stiff, robotic, plastic, cramped or weak; weight, timing, easing; requests for IK or FK on R6; turning an R15 animation into R6; KeyframeSequences, AnimSaves, Moon Animator or Eclipse Animator work; or a battlegrounds-style combat system. Use it even when "R6" is not said but the rig has six parts.'
+description: "Build, revise, convert and integrate Roblox R6 animations from measured references. Use for six-part rigs, dash and parkour movement, fist or weapon combat, animation weight and smoothness, R15/mocap conversion, and AnimSaves or animation-editor workflows. Keys use named angles and short limb slides, with audits and visual checks for timing, limb separation and floor contact. Revisions preserve accepted motion; airborne references retain their flight and asymmetric posing."
 ---
 
 # Ultimate R6 Animation Design
@@ -18,12 +18,10 @@ works in four rules:
 2. **No IK, no FK/IK system.** A clip is exactly the poses you key: named angles plus `pos`
    slides. The first version of this skill used IK aims and planted-leg solving; the user found the
    result cramped and timid, so it was removed. (`references/posing.md`)
-3. **The house body, always.** Whatever the move and wherever its reference came from, the body
-   moves the way the user's R6 movement system moves it (the house grammar): how far it drops and
-   leans, which leg takes the depth, where the feet stand, where the face looks. Its numbers live
-   in `R6Clip.HOUSE`, the audit holds every clip to them, and `lune run house <movement-system.rbxm>
-   <yours.rbxm>` puts any clip next to them. A reference (an R15 clip, mocap, a pack) gives the
-   move's content and timing; where its body disagrees with the house, the house wins.
+3. **Use the house body for support; follow the reference in flight.** The house grammar gives
+   grounded stances their drop, lean, foot spacing and face direction (`R6Clip.HOUSE`). A requested
+   airborne dash follows its reference's pelvis, separated shins and support phases; never plant
+   a flying foot or bury both legs to force a grounded stance. See `references/combat.md` §4.
 4. **Numbers, then eyes.** Every clip is audited (pops, hit timing, holds, commitment, slide
    budgets, crossed legs, floor contact), measured against its reference, and looked at.
 
@@ -61,10 +59,17 @@ References, read the one that matches the job:
 - `references/weight-and-feel.md`: timing, easing per segment, overlap, holds, the anti-plastic
   checklist.
 - `references/combat.md`: move anatomy, the move table, combo, dash physics, hit-stop, wiring.
+- `references/revising-and-runtime.md`: preserving an accepted motion while changing one phase,
+  reference fidelity, dash/combat transitions, live tests and AnimSaves handover. **Read when
+  revising a clip, integrating movement/combat, or guiding someone in an animation editor.**
 - `references/r15-to-r6.md`: converting and learning from R15.
 - `references/sources.md`: where every number came from.
 
 ## Workflow: from a request to a clip that hits
+
+For a revision, start from the last version the user accepted and identify the phase or limb
+being changed. A request to keep the old glide and remove its punch calls for preserving the
+glide, not inventing another dash. Use the revision/runtime reference above before re-keying.
 
 1. **Find the reference.** New to the kit? `new-moves.md`: brief, vocabulary, the whole ladder,
    two references, a reference sheet. Otherwise (`reference-first.md` §1-2): In order: the user's files
